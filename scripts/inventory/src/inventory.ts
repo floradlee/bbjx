@@ -30,3 +30,14 @@ function increment<K extends string>(table: Record<K, number>, key: K): void {
 }
 
 /** Stable identity key used to detect canonical target collisions. */
+function collisionKey(parsed: ParsedFilename): string {
+  return buildCanonicalBasename(parsed).toLowerCase();
+}
+
+/**
+ * Scan only the root directory for `2026*.md` documents (plus any anomalous
+ * similarly-shaped markdown files) and build inventory + migration reports.
+ *
+ * Non-markdown files and directories are ignored; unreadable files are
+ * reported via a thrown error so silent partial inventories cannot happen.
+ */
