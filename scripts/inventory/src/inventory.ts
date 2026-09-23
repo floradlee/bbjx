@@ -135,3 +135,30 @@ export function assertUniqueTargets(migration: MigrationReport): void {
     seen.set(mapping.targetPath, mapping.original);
   }
 }
+
+/** Classify a filename as a 2026-series document (including known year typos). */
+export function isSeriesDocument(basename: string): boolean {
+  try {
+    const parsed = parseFilename(basename);
+    return parsed.year === EXPECTED_YEAR || (parsed.year !== null && /^29\d{2}$/.test(parsed.year));
+  } catch {
+    return false;
+  }
+}
+
+/** Extract just the article title without year, section, or source. */
+export function extractTitle(basename: string): string {
+  return parseFilename(basename).title;
+}
+
+/** List root-level markdown basenames in deterministic order. */
+export function listRootMarkdown(root: string): string[] {
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry: Dirent) => entry.isFile() && entry.name.endsWith(MARKDOWN_EXTENSION))
+    .map((entry: Dirent) => entry.name)
+    .sort((a: string, b: string) => a.localeCompare(b, 'en'));
+}
+
+function joinPath(root: string, name: string): string {
+  return join(root, name);
+}
