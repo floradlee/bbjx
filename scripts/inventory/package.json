@@ -1,0 +1,12 @@
+{
+  "name": "inventory-scripts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/inventory.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "scripts": {
+    "generate": "node src/cli.ts"
+  }
+}
