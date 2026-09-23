@@ -121,3 +121,17 @@ export function buildInventory(options: InventoryOptions): InventoryResult {
 
   return { inventory, migration };
 }
+
+/** Validate that no two distinct documents resolve to the same target path. */
+export function assertUniqueTargets(migration: MigrationReport): void {
+  const seen = new Map<string, string>();
+  for (const mapping of migration.mappings) {
+    const existing = seen.get(mapping.targetPath);
+    if (existing) {
+      throw new Error(
+        `Collision detected for ${mapping.targetPath}: ${existing} and ${mapping.original}`,
+      );
+    }
+    seen.set(mapping.targetPath, mapping.original);
+  }
+}
