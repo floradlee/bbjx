@@ -41,3 +41,83 @@ function collisionKey(parsed: ParsedFilename): string {
  * Non-markdown files and directories are ignored; unreadable files are
  * reported via a thrown error so silent partial inventories cannot happen.
  */
+export function buildInventory(options: InventoryOptions): InventoryResult {
+  const { root, targetDirectory = 'docs/corpus' } = options;
+  const generatedAt = options.generatedAt ?? new Date().toISOString();
+  const markdownFiles = listRootMarkdown(root);
+
+  const files: ParsedFilename[] = [];
+  const yearCounts: Record<string, number> = {};
+  const anomalyCounts: Record<string, number> = {};
+  const sections = new Set<string>();
+  const sources = new Set<string>();
+  const keyGroups = new Map<string, string[]>();
+
+  for (const name of markdownFiles) {
+    const parsed = parseFilename(name);
+    files.push(parsed);
+    increment(yearCounts, parsed.year ?? 'unknown');
+    if (parsed.section) sections.add(parsed.section);
+    if (parsed.source) sources.add(parsed.source);
+    for (const code of parsed.anomalies) increment(anomalyCounts, code);
+    const group = keyGroups.get(collisionKey(parsed)) ?? [];
+    group.push(name);
+    keyGroups.set(collisionKey(parsed), group);
+  }
+
+  const collisionKeys = new Set(
+    [...keyGroups.entries()].filter(([, names]) => names.length > 1).map(([key]) => key),
+  );
+
+  const mappings: MigrationMapping[] = markdownFiles.map((name) => {
+    const parsed = parseFilename(name);
+    const buffer = readFileSync(joinPath(root, name));
+    const contentHash = createHash('sha256').update(buffer).digest('hex');
+    const key = collisionKey(parsed);
+    const sameKeyNames = keyGroups.get(key) ?? [name];
+    const collisionGroup = collisionKeys.has(key)
+      ? `${key}::${sameKeyNames.join('|')}`
+      : null;
+    return {
+      original: name,
+      target: buildCanonicalBasename(parsed),
+      targetPath: buildTargetPath(parsed, targetDirectory),
+      year: parsed.year ?? 'unknown',
+      section: parsed.section,
+      title: parsed.title,
+      source: parsed.source,
+      anomalies: parsed.anomalies,
+      contentHash,
+      sizeBytes: buffer.byteLength,
+      collisionGroup,
+      renameRequired: name !== buildCanonicalBasename(parsed),
+    };
+  });
+
+  const validFiles = files.filter((file) => file.valid).length;
+  const inventory: InventoryReport = {
+    generatedAt,
+    root,
+    totalMarkdownFiles: markdownFiles.length,
+    scannedFiles: markdownFiles.length,
+    validFiles,
+    filesWithAnomalies: files.length - validFiles,
+    yearCounts,
+    sectionCount: sections.size,
+    sourceCount: sources.size,
+    anomalyCounts,
+    collisionCount: collisionKeys.size,
+    files,
+  };
+
+  const migration: MigrationReport = {
+    generatedAt,
+    strategy: `<year>__<section>--<title>--<source>.md in ${targetDirectory}`,
+    targetDirectory,
+    totalMappings: mappings.length,
+    collisionGroups: collisionKeys.size,
+    mappings,
+  };
+
+  return { inventory, migration };
+}
