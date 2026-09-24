@@ -37,3 +37,25 @@ export function generateReports(options: CliOptions): GeneratedReports {
     collisionGroups: migration.collisionGroups,
   };
 }
+
+function main(argv: readonly string[]): void {
+  const flags = new Map<string, string>();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg.startsWith('--')) {
+      const [key, inlineValue] = arg.slice(2).split('=', 2);
+      flags.set(key, inlineValue ?? argv[++i] ?? '');
+    }
+  }
+  const cwd = process.cwd();
+  const result = generateReports({
+    root: resolve(cwd, flags.get('root') ?? '.'),
+    reportsDir: resolve(cwd, flags.get('reports-dir') ?? 'reports'),
+    targetDirectory: flags.get('target-dir') ?? 'docs/corpus',
+    generatedAt: flags.get('generated-at') ?? new Date().toISOString(),
+  });
+  process.stdout.write(
+    `Inventory: ${result.totalFiles} files, ${result.collisionGroups} collision groups\n` +
+      `  ${result.inventoryPath}\n  ${result.migrationPath}\n`,
+  );
+}
