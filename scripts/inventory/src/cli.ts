@@ -16,3 +16,24 @@ export interface GeneratedReports {
   readonly collisionGroups: number;
 }
 
+export function generateReports(options: CliOptions): GeneratedReports {
+  const { inventory, migration } = buildInventory({
+    root: options.root,
+    targetDirectory: options.targetDirectory,
+    generatedAt: options.generatedAt,
+  });
+  assertUniqueTargets(migration);
+
+  const inventoryPath = resolve(options.reportsDir, 'inventory.json');
+  const migrationPath = resolve(options.reportsDir, 'migration-map.json');
+  mkdirSync(dirname(inventoryPath), { recursive: true });
+  writeFileSync(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`, 'utf8');
+  writeFileSync(migrationPath, `${JSON.stringify(migration, null, 2)}\n`, 'utf8');
+
+  return {
+    inventoryPath,
+    migrationPath,
+    totalFiles: inventory.scannedFiles,
+    collisionGroups: migration.collisionGroups,
+  };
+}
