@@ -9,3 +9,10 @@ export interface CliOptions {
   readonly generatedAt: string;
 }
 
+export interface GeneratedReports {
+  readonly inventoryPath: string;
+  readonly migrationPath: string;
+  readonly totalFiles: number;
+  readonly collisionGroups: number;
+}
+
