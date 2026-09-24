@@ -59,3 +59,7 @@ function main(argv: readonly string[]): void {
       `  ${result.inventoryPath}\n  ${result.migrationPath}\n`,
   );
 }
+
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+  main(process.argv.slice(2));
+}
