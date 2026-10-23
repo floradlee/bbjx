@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bbjx.local/schemas/content-schema.json",
+  "title": "Content front matter schema",
+  "description": "Metadata contract for migrated articles under content/2026/.",
+  "type": "object",
+  "required": ["title", "date", "topic", "source", "slug", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Article title stripped of year, column and source."
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Publication date in ISO 8601 (YYYY-MM-DD)."
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Column/section label from the original filename, or '未分类' when absent."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Publication/source suffix from the original filename."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Stable lowercase URL-safe identifier unique within the year."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "published", "archived", "review"],
+      "description": "Editorial lifecycle state."
+    },
+    "section": {
+      "type": ["string", "null"],
+      "description": "Original column heading, null when the source filename had none."
+    },
+    "year": {
+      "type": "string",
+      "pattern": "^\\d{4}$",
+      "description": "Year derived from the filename; 2026 for this corpus."
+    },
+    "original": {
+      "type": "string",
+      "description": "Original root-level basename for traceability."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional normalized topic tags."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "content-migration",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/migrate.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "scripts": {
+    "plan": "node src/cli.ts --plan",
+    "apply": "node src/cli.ts --apply",
+    "validate": "node src/cli.ts --validate"
+  }
+}
