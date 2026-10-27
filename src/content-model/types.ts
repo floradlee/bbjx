@@ -18,3 +18,29 @@ export const VALID_STATUSES: readonly ContentStatus[] = [
   'archived',
   'review',
 ];
+export const REQUIRED_FIELDS: readonly string[] = [
+  'title',
+  'date',
+  'topic',
+  'source',
+  'slug',
+  'status',
+];
+
+export type ContentParseErrorCode =
+  | 'MISSING_FRONTMATTER'
+  | 'UNCLOSED_FRONTMATTER'
+  | 'MALFORMED_FIELD'
+  | 'INVALID_FIELD_VALUE'
+  | 'INVALID_METADATA'
+  | 'UNSAFE_SEGMENT'
+  | 'TARGET_COLLISION'
+  | 'INVALID_PATH';
+
+export interface ContentErrorDetail {
+  readonly code: ContentParseErrorCode;
+  readonly message: string;
+  readonly input: string;
+  readonly field?: string;
+  readonly errors?: readonly string[];
+}
