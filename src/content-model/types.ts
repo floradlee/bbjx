@@ -84,3 +84,24 @@ export interface FrontMatter {
   readonly original: string;
 }
 
+export interface NormalizedContent {
+  readonly frontMatter: FrontMatter;
+  /** Body with BOM removed and CRLF normalized to LF; trailing newline trimmed. */
+  readonly body: string;
+  readonly warnings: readonly string[];
+  /** Root-relative position in the corpus, e.g. content/2026/栏目/来源/<slug>.md */
+  readonly targetPath: string;
+  readonly contentHash: string;
+}
+
+export interface NormalizationContext {
+  readonly filenameAnomalies?: readonly AnomalyCode[];
+  readonly seenSlugs?: ReadonlySet<string>;
+  readonly seenPaths?: ReadonlySet<string>;
+  readonly year?: string;
+}
+
+export interface FrontMatterParseResult {
+  readonly fields: Readonly<Record<string, string>>;
+  readonly body: string;
+}
