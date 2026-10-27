@@ -44,3 +44,30 @@ export interface ContentErrorDetail {
   readonly field?: string;
   readonly errors?: readonly string[];
 }
+
+/** Structured error for front matter / metadata normalization failures. */
+export class ContentParseError extends Error {
+  readonly code: ContentParseErrorCode;
+  readonly input: string;
+  readonly field?: string;
+  readonly errors: readonly string[];
+
+  constructor(detail: ContentErrorDetail) {
+    super(detail.message);
+    this.name = 'ContentParseError';
+    this.code = detail.code;
+    this.input = detail.input;
+    this.field = detail.field;
+    this.errors = detail.errors ?? [];
+  }
+
+  toJSON(): ContentErrorDetail {
+    return {
+      code: this.code,
+      message: this.message,
+      input: this.input,
+      ...(this.field !== undefined ? { field: this.field } : {}),
+      ...(this.errors.length > 0 ? { errors: [...this.errors] } : {}),
+    };
+  }
+}
