@@ -71,3 +71,16 @@ export class ContentParseError extends Error {
     };
   }
 }
+
+export interface FrontMatter {
+  readonly title: string;
+  readonly date: string;
+  readonly topic: string;
+  readonly source: string;
+  readonly slug: string;
+  readonly status: ContentStatus;
+  readonly section: string | null;
+  readonly year: string;
+  readonly original: string;
+}
+
