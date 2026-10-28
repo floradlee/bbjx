@@ -109,8 +109,8 @@ export { renderContentDocument };
 
 /**
  * Build a complete, validated migration plan from root-level markdown files.
- * Throws on duplicate target paths or duplicate year-scoped slugs so no data
- * is silently overwritten.
+ * Throws structured ContentParseError or FilenameParseError on duplicate target
+ * paths or malformed inputs so no data is silently overwritten.
  */
 export function planContentMigration(
   root: string,
