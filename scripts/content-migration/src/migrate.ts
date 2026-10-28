@@ -31,30 +31,37 @@ import {
 } from '../../../src/content-model/index.ts';
 import {
   parseFilename,
-  type ParsedFilename,
-} from '../../filename-normalizer/src/grammar.ts';
+  type FilenameParseError,
+} from '../../../src/filename-parser/index.ts';
 
-export const CONTENT_ROOT = 'content';
-export const DEFAULT_YEAR = '2026';
-export const UNCATEGORIZED_TOPIC = '未分类';
-export const FRONT_MATTER_DELIMITER = '---';
-export const DEFAULT_DATE = '2026-09-24';
-export const DEFAULT_STATUS = 'published';
-export const REVIEW_STATUS = 'review';
-
-export type ContentStatus = 'draft' | 'published' | 'archived' | 'review';
-
-export interface FrontMatter {
-  readonly title: string;
-  readonly date: string;
-  readonly topic: string;
-  readonly source: string;
-  readonly slug: string;
-  readonly status: ContentStatus;
-  readonly section: string | null;
-  readonly year: string;
-  readonly original: string;
-}
+export {
+  buildSlug,
+  clampSegment,
+  CONTENT_ROOT,
+  ContentParseError,
+  DEFAULT_DATE,
+  DEFAULT_SOURCE,
+  DEFAULT_STATUS,
+  DEFAULT_YEAR,
+  extractDate,
+  FRONT_MATTER_DELIMITER,
+  hashContent,
+  normalizeText,
+  parseFrontMatter,
+  posixPath,
+  readFrontMatter,
+  REQUIRED_FIELDS,
+  REVIEW_STATUS,
+  serializeFrontMatter,
+  UNCATEGORIZED_TOPIC,
+  VALID_STATUSES,
+  validateFrontMatter,
+  type ContentErrorDetail,
+  type ContentParseErrorCode,
+  type ContentStatus,
+  type FrontMatter,
+} from '../../../src/content-model/index.ts';
+export { FilenameParseError } from '../../../src/filename-parser/index.ts';
 
 export interface RedirectEntry {
   readonly from: string;
