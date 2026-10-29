@@ -123,8 +123,8 @@ export function planContentMigration(
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b, 'en'));
 
-  const seenPaths = new Map<string, string>();
-  const seenSlugs = new Map<string, string>();
+  const seenPaths = new Set<string>();
+  const seenSlugs = new Set<string>();
   const entries: MigrationEntry[] = [];
   const redirects: RedirectEntry[] = [];
 
