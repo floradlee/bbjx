@@ -131,23 +131,9 @@ export function planContentMigration(
   for (const name of files) {
     const parsed = parseFilename(name);
     const raw = readFileSync(join(root, name), 'utf8');
-    const warnings: string[] = [];
-    const body = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trimEnd();
-    const baseSlug = buildSlug(parsed.title);
-
-    let slug = baseSlug;
-    let attempt = 2;
-    while (seenSlugs.has(slug)) {
-      slug = `${baseSlug}-${attempt}`;
-      attempt += 1;
-    }
-    if (slug !== baseSlug) {
-      warnings.push(`slug collision resolved with suffix '${slug}'`);
-    }
-    seenSlugs.set(slug, name);
-
-    const target = posixPath(
-      CONTENT_ROOT,
+    const normalized = normalizeContent(parsed, raw, {
+      seenPaths,
+      seenSlugs,
       year,
       clampSegment(parsed.section ?? UNCATEGORIZED_TOPIC),
       clampSegment(parsed.source ?? '未知来源'),
