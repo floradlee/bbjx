@@ -149,14 +149,14 @@ export function planContentMigration(
     });
     redirects.push({
       from: name,
-      to: target,
-      title: frontMatter.title,
-      topic: frontMatter.topic,
-      source: frontMatter.source,
-      slug,
-      date: frontMatter.date,
-      status: frontMatter.status,
-      contentHash: hash(raw),
+      to: normalized.targetPath,
+      title: normalized.frontMatter.title,
+      topic: normalized.frontMatter.topic,
+      source: normalized.frontMatter.source,
+      slug: normalized.frontMatter.slug,
+      date: normalized.frontMatter.date,
+      status: normalized.frontMatter.status,
+      contentHash: normalized.contentHash,
     });
   }
 
