@@ -211,7 +211,12 @@ export function applyContentMigration(
 ): ApplyResult {
   const redirectErrors = validateRedirectMap(plan.redirects);
   if (redirectErrors.length > 0) {
-    throw new Error(`Invalid redirect map: ${redirectErrors.slice(0, 5).join('; ')}`);
+    throw new ContentParseError({
+      code: 'INVALID_PATH',
+      message: `Invalid redirect map: ${redirectErrors.slice(0, 5).join('; ')}`,
+      input: redirectsPath,
+      errors: redirectErrors,
+    });
   }
   const absoluteRoot = resolve(root);
   const absoluteRedirects = resolve(absoluteRoot, redirectsPath);
