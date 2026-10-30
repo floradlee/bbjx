@@ -269,7 +269,13 @@ export function validateContentTree(
       errors.push(`missing document: ${entry.to}`);
       continue;
     }
-    const parsed = parseFrontMatter(readFileSync(documentPath, 'utf8'));
+    let parsed;
+    try {
+      parsed = parseFrontMatter(readFileSync(documentPath, 'utf8'));
+    } catch (error) {
+      errors.push(`${entry.to}: ${String(error)}`);
+      continue;
+    }
     if (!parsed) {
       errors.push(`missing front matter: ${entry.to}`);
       continue;
