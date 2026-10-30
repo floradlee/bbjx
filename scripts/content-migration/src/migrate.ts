@@ -141,11 +141,11 @@ export function planContentMigration(
 
     entries.push({
       from: name,
-      to: target,
-      frontMatter,
-      body,
-      contentHash: hash(raw),
-      warnings,
+      to: normalized.targetPath,
+      frontMatter: normalized.frontMatter,
+      body: normalized.body,
+      contentHash: normalized.contentHash,
+      warnings: [...normalized.warnings],
     });
     redirects.push({
       from: name,
