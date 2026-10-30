@@ -231,8 +231,7 @@ export function applyContentMigration(
       });
     }
     mkdirSync(dirname(destination), { recursive: true });
-    const content = `${serializeFrontMatter(entry.frontMatter)}\n${entry.body}\n`;
-    writeFileSync(destination, content, 'utf8');
+    writeFileSync(destination, `${renderContentDocument(entry)}\n`, 'utf8');
   }
 
   mkdirSync(dirname(absoluteRedirects), { recursive: true });
