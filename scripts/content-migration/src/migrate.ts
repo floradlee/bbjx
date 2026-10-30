@@ -136,9 +136,8 @@ export function planContentMigration(
       seenSlugs,
       year,
     });
-    if (errors.length > 0) {
-      throw new Error(`Invalid front matter for ${name}: ${errors.join('; ')}`);
-    }
+    seenPaths.add(normalized.targetPath);
+    seenSlugs.add(normalized.frontMatter.slug);
 
     entries.push({
       from: name,
