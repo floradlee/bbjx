@@ -135,25 +135,6 @@ export function planContentMigration(
       seenPaths,
       seenSlugs,
       year,
-      clampSegment(parsed.section ?? UNCATEGORIZED_TOPIC),
-      clampSegment(parsed.source ?? '未知来源'),
-      `${slug}.md`,
-    );
-    const previous = seenPaths.get(target);
-    if (previous) {
-      throw new Error(`Target collision: ${target} from ${previous} and ${name}`);
-    }
-    seenPaths.set(target, name);
-
-    const frontMatter = buildFrontMatter(parsed, body, slug, warnings);
-    const errors = validateFrontMatter({
-      title: frontMatter.title,
-      date: frontMatter.date,
-      topic: frontMatter.topic,
-      source: frontMatter.source,
-      slug: frontMatter.slug,
-      status: frontMatter.status,
-      year: frontMatter.year,
     });
     if (errors.length > 0) {
       throw new Error(`Invalid front matter for ${name}: ${errors.join('; ')}`);
