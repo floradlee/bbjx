@@ -224,7 +224,11 @@ export function applyContentMigration(
   for (const entry of plan.entries) {
     const destination = resolve(absoluteRoot, entry.to);
     if (!destination.startsWith(absoluteRoot + sep)) {
-      throw new Error(`Refusing to write outside workspace: ${entry.to}`);
+      throw new ContentParseError({
+        code: 'INVALID_PATH',
+        message: `Refusing to write outside workspace: ${entry.to}`,
+        input: entry.to,
+      });
     }
     mkdirSync(dirname(destination), { recursive: true });
     const content = `${serializeFrontMatter(entry.frontMatter)}\n${entry.body}\n`;
