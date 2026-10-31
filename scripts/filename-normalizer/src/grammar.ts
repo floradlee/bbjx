@@ -1,5 +1,5 @@
 /**
- * Canonical grammar for root-level 2026*.md source documents.
+ * Backward-compatible entry point for the filename normalizer script.
  *
  * Observed shape:
  *   {<YEAR>[栏目标题：]<标题>[-<来源>].md
