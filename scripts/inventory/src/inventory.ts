@@ -59,8 +59,9 @@ export function buildInventory(options: InventoryOptions): InventoryResult {
     increment(yearCounts, parsed.year ?? 'unknown');
     if (parsed.section) sections.add(parsed.section);
     if (parsed.source) sources.add(parsed.source);
-    for (const code of parsed.anomalies) increment(anomalyCounts, code);
-    const group = keyGroups.get(collisionKey(parsed)) ?? [];
+    for (const code of parsed.anomalies) increment(anomalyCounts, code as AnomalyCode);
+    const key = collisionKey(parsed);
+    const group = keyGroups.get(key) ?? [];
     group.push(name);
     keyGroups.set(collisionKey(parsed), group);
   }
