@@ -63,7 +63,7 @@ export function buildInventory(options: InventoryOptions): InventoryResult {
     const key = collisionKey(parsed);
     const group = keyGroups.get(key) ?? [];
     group.push(name);
-    keyGroups.set(collisionKey(parsed), group);
+    keyGroups.set(key, group);
   }
 
   const collisionKeys = new Set(
