@@ -12,7 +12,7 @@ import {
   type MigrationMapping,
   type MigrationReport,
   type ParsedFilename,
-} from '../../filename-normalizer/src/grammar.ts';
+} from '../../../src/filename-parser/index.ts';
 
 export interface InventoryOptions {
   readonly root: string;
