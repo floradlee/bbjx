@@ -71,7 +71,7 @@ export function buildInventory(options: InventoryOptions): InventoryResult {
   );
 
   const mappings: MigrationMapping[] = markdownFiles.map((name) => {
-    const parsed = parseFilename(name);
+    const parsed = files.find((file) => file.original === name)!;
     const buffer = readFileSync(joinPath(root, name));
     const contentHash = createHash('sha256').update(buffer).digest('hex');
     const key = collisionKey(parsed);
