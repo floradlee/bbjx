@@ -83,3 +83,51 @@ export function serializeFrontMatter(fm: FrontMatter): string {
   return `${lines.join('\n')}\n`;
 }
 
+function quoteYaml(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ')}"`;
+}
+
+/**
+ * Split a document into front matter fields and body.
+ * Returns null when front matter is absent (plain body document).
+ * Throws ContentParseError with a specific code for malformed front matter.
+ */
+export function parseFrontMatter(content: string): FrontMatterParseResult | null {
+  const normalized = normalizeText(content);
+  if (!normalized.startsWith(`${FRONT_MATTER_DELIMITER}\n`)) return null;
+  const end = normalized.indexOf(`\n${FRONT_MATTER_DELIMITER}\n`, FRONT_MATTER_DELIMITER.length);
+  if (end < 0) return null;
+  const block = normalized.slice(FRONT_MATTER_DELIMITER.length + 1, end);
+  const fields: Record<string, string> = {};
+  for (const line of block.split('\n')) {
+    const match = line.match(FIELD_LINE_RE);
+    if (!match) continue;
+    let value = match[2].trim();
+    if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+      value = unquoteYaml(value.slice(1, -1));
+    }
+    fields[match[1]] = value;
+  }
+  return { fields, body: normalized.slice(end + FRONT_MATTER_DELIMITER.length + 2) };
+}
+
+/** Validate front matter fields against the required metadata contract. */
+export function validateFrontMatter(fields: Readonly<Record<string, string>>): string[] {
+  const errors: string[] = [];
+  for (const key of REQUIRED_FIELDS) {
+    if (!fields[key] || !fields[key].trim()) errors.push(`missing required field '${key}'`);
+  }
+  if (fields.date && !isValidIsoDate(fields.date)) {
+    errors.push(`invalid date '${fields.date}' (expected YYYY-MM-DD)`);
+  }
+  if (fields.slug && !SLUG_RE.test(fields.slug)) {
+    errors.push(`invalid slug '${fields.slug}'`);
+  }
+  if (fields.status && !VALID_STATUSES.includes(fields.status as ContentStatus)) {
+    errors.push(`invalid status '${fields.status}'`);
+  }
+  if (fields.year && !/^\d{4}$/.test(fields.year)) {
+    errors.push(`invalid year '${fields.year}'`);
+  }
+  return errors;
+}
