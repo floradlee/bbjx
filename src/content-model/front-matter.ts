@@ -40,3 +40,46 @@ export function buildSlug(title: string): string {
   return ascii ? `${ascii}-${digest}` : `doc-${digest}`;
 }
 
+function unquoteYaml(value: string): string {
+  return value.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+}
+}
+
+/** Extract the publication date embedded in the article body. */
+export function extractDate(body: string): string | null {
+  const marker = body.match(/更新时间[^\n]*?(\d{4}-\d{2}-\d{2})/);
+  if (marker) return marker[1];
+  const fallback = body.match(/(\d{4}-\d{2}-\d{2})/);
+  return fallback ? fallback[1] : null;
+}
+
+/** Validate an ISO calendar date (rejects impossible dates such as 2026-02-30). */
+export function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** Serialize front matter with deterministic field order and safe YAML quoting. */
+export function serializeFrontMatter(fm: FrontMatter): string {
+  const lines = [
+    FRONT_MATTER_DELIMITER,
+    `title: ${quoteYaml(fm.title)}`,
+    `date: ${fm.date}`,
+    `topic: ${quoteYaml(fm.topic)}`,
+    `source: ${quoteYaml(fm.source)}`,
+    `slug: ${fm.slug}`,
+    `status: ${fm.status}`,
+    `section: ${fm.section === null ? 'null' : quoteYaml(fm.section)}`,
+    `year: ${fm.year}`,
+    `original: ${quoteYaml(fm.original)}`,
+    FRONT_MATTER_DELIMITER,
+  ];
+  return `${lines.join('\n')}\n`;
+}
+
