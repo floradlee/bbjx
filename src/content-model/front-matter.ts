@@ -131,3 +131,31 @@ export function validateFrontMatter(fields: Readonly<Record<string, string>>): s
   }
   return errors;
 }
+
+/** Read front matter fields strictly; throws on absent, unclosed or invalid data. */
+export function readFrontMatter(
+  content: string,
+  options: { readonly required?: boolean } = {},
+): FrontMatterParseResult | null {
+  const parsed = parseFrontMatter(content);
+  if (!parsed) {
+    if (options.required === false) return null;
+    throw new ContentParseError({
+      code: 'MISSING_FRONTMATTER',
+      message: 'Document does not start with a front matter block',
+      input: normalizeText(content).slice(0, 120),
+    });
+  }
+  const errors = validateFrontMatter(parsed.fields);
+  if (errors.length > 0) {
+    throw new ContentParseError({
+      code: 'INVALID_METADATA',
+      message: `Invalid front matter: ${errors.join('; ')}`,
+      input: parsed.fields.original ?? '',
+      errors,
+    });
+  }
+  return parsed;
+}
+
+/** Convert a validated field record into a typed FrontMatter object. */
