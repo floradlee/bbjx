@@ -49,3 +49,10 @@ export function stripExtension(basename: string): string {
   }
   return basename.slice(0, -MARKDOWN_EXTENSION.length);
 }
+
+/**
+ * Parse a root markdown filename into its canonical components.
+ * Parsing is tolerant (returns anomalies) so inventory can report malformed
+ * input instead of aborting the whole scan; structurally invalid input throws
+ * a structured FilenameParseError.
+ */
