@@ -121,3 +121,61 @@ export function parseFilename(
     valid: anomalies.length === 0,
   };
 }
+
+/**
+ * Normalize parsed components to a deterministic, safe target basename:
+ *   <year>__<slug>.md
+ *
+ * The slug keeps section (when present), title and source in a stable,
+ * colon-free, hyphen-delimited form so every document has a unique addressable
+ * canonical identity independent of the upstream "{" artifact.
+ */
+export function buildCanonicalBasename(parsed: ParsedFilename): string {
+  const year = parsed.year ?? 'unknown';
+  const parts = [parsed.section, parsed.title, parsed.source].filter(
+    (part): part is string => Boolean(part && part.trim()),
+  );
+  const slug = parts
+    .map((part) =>
+      part
+        .trim()
+        .replace(UNSAFE_CHARACTERS_GLOBAL_RE, '_')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, ''),
+    )
+    .filter(Boolean)
+    .join('--')
+    .toLowerCase();
+  return `${year}__${slug || 'untitled'}${MARKDOWN_EXTENSION}`;
+}
+
+/** Compute canonical target path within the normalized corpus directory. */
+export function buildTargetPath(parsed: ParsedFilename, targetDirectory = 'docs/corpus'): string {
+  return `${targetDirectory.replace(/\/+$/, '')}/${buildCanonicalBasename(parsed)}`;
+}
+
+/** Classify a filename as a 2026-series document (including known year typos). */
+export function isSeriesDocument(basename: string, expectedYear = EXPECTED_YEAR): boolean {
+  try {
+    const parsed = parseFilename(basename, { expectedYear });
+    return (
+      parsed.year === expectedYear || (parsed.year !== null && /^29\d{2}$/.test(parsed.year))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Extract just the article title without year, section, or source. */
+export function extractTitle(basename: string): string {
+  return parseFilename(basename).title;
+}
+
+/** Render a structured FilenameParseError (or any error) for CLI diagnostics. */
+export function formatParseError(error: unknown): string {
+  if (error instanceof FilenameParseError) {
+    return `${error.code}: ${error.message} (input: ${JSON.stringify(error.input)})`;
+  }
+  return String(error);
+}
