@@ -159,3 +159,55 @@ export function readFrontMatter(
 }
 
 /** Convert a validated field record into a typed FrontMatter object. */
+export function toFrontMatter(fields: Readonly<Record<string, string>>): FrontMatter {
+  const errors = validateFrontMatter(fields);
+  if (errors.length > 0) {
+    throw new ContentParseError({
+      code: 'INVALID_METADATA',
+      message: `Invalid front matter: ${errors.join('; ')}`,
+      input: fields.original ?? '',
+      errors,
+    });
+  }
+  return {
+    title: fields.title,
+    date: fields.date,
+    topic: fields.topic,
+    source: fields.source,
+    slug: fields.slug,
+    status: fields.status as ContentStatus,
+    section: fields.section && fields.section !== 'null' ? fields.section : null,
+    year: fields.year ?? '2026',
+    original: fields.original ?? '',
+  };
+}
+
+/** Sanitize a single path segment; throws ContentParseError on unsafe values. */
+export function clampSegment(value: string): string {
+  const cleaned = value
+    .trim()
+    .replace(SEGMENT_UNSAFE_RE, '_')
+    .replace(/\s+/g, '_');
+  if (!cleaned || cleaned === '.' || cleaned === '..' || cleaned.includes('/') || cleaned.includes('\\')) {
+    throw new ContentParseError({
+      code: 'UNSAFE_SEGMENT',
+      message: `Unsafe path segment derived from: ${value}`,
+      input: value,
+    });
+  }
+  return cleaned;
+}
+
+/** Build a POSIX-style root-relative content path. */
+export function posixPath(...parts: readonly string[]): string {
+  return parts
+    .filter(Boolean)
+    .map((part) => part.replace(/^\/+|\/+$/g, ''))
+    .filter(Boolean)
+    .join('/');
+}
+
+/** Compute a stable SHA-256 content hash. */
+export function hashContent(value: string | Buffer): string {
+  return createHash('sha256').update(value).digest('hex');
+}
