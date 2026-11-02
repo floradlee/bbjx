@@ -112,3 +112,8 @@ export function normalizeContent(
     contentHash: hashContent(raw),
   };
 }
+
+/** Produce a complete markdown document with front matter and normalized body. */
+export function renderContentDocument(entry: NormalizedContent): string {
+  return `${serializeFrontMatter(entry.frontMatter)}\n${entry.body}\n`;
+}
