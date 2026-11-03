@@ -26,7 +26,9 @@ export type FilenameParseErrorCode =
   | 'INVALID_INPUT'
   | 'EMPTY_BASENAME'
   | 'NOT_MARKDOWN'
-  | 'PATH_SEPARATOR_IN_BASENAME';
+  | 'PATH_SEPARATOR_IN_BASENAME'
+  | 'ILLEGAL_PATH_CHARS'
+  | 'MISSING_SOURCE';
 
 export interface ParseErrorDetail {
   /** Machine-readable classification of the failure. */
