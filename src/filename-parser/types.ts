@@ -85,6 +85,11 @@ export interface ParsedFilename {
 export interface ParseFilenameOptions {
   /** Expected 4-digit year; defaults to EXPECTED_YEAR. */
   readonly expectedYear?: string;
+  /**
+   * When true, reject path separators in the basename with a structured
+   * PATH_SEPARATOR_IN_BASENAME error instead of reporting UNSAFE_CHARACTERS.
+   */
+  readonly strictBasename?: boolean;
 }
 
 export interface MigrationMapping {
