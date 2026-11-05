@@ -63,6 +63,9 @@ export function parseFilename(
   }
   const stem = stripExtension(basename);
   const anomalies: AnomalyCode[] = [];
+  if (basename.includes('/') || basename.includes('\\')) {
+    anomalies.push('UNSAFE_CHARACTERS');
+  }
 
   let body = stem;
   const hasLeadingBrace = body.startsWith(LEADING_BRACE);
