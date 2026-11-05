@@ -43,7 +43,6 @@ export function buildSlug(title: string): string {
 function unquoteYaml(value: string): string {
   return value.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
 }
-}
 
 /** Extract the publication date embedded in the article body. */
 export function extractDate(body: string): string | null {
