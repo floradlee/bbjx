@@ -29,14 +29,7 @@ export function stripExtension(basename: string): string {
   if (!basename) {
     throw new FilenameParseError({
       code: 'EMPTY_BASENAME',
-      message: 'Expected a non-empty basename',
-      input: basename,
-    });
-  }
-  if (basename.includes('/') || basename.includes('\\')) {
-    throw new FilenameParseError({
-      code: 'PATH_SEPARATOR_IN_BASENAME',
-      message: `Expected a plain basename without path separators, received: ${basename}`,
+      message: 'Expected a plain basename without path separators',
       input: basename,
     });
   }
