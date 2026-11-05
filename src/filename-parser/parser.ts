@@ -54,6 +54,13 @@ export function parseFilename(
   options: ParseFilenameOptions = {},
 ): ParsedFilename {
   const expectedYear = options.expectedYear ?? EXPECTED_YEAR;
+  if (options.strictBasename && (basename.includes('/') || basename.includes('\\'))) {
+    throw new FilenameParseError({
+      code: 'PATH_SEPARATOR_IN_BASENAME',
+      message: `Expected a plain basename without path separators, received: ${basename}`,
+      input: basename,
+    });
+  }
   const stem = stripExtension(basename);
   const anomalies: AnomalyCode[] = [];
 
