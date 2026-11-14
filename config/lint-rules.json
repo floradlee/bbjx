@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "root": "content/2026",
+  "rules": {
+    "duplicateTitle": {
+      "enabled": true,
+      "severity": "error",
+      "normalize": "punctuation-insensitive",
+      "minTitleLength": 1
+    },
+    "similarSlug": {
+      "enabled": true,
+      "severity": "warning",
+      "hashSuffixPattern": "-[0-9a-f]{8}$",
+      "minStemLength": 6,
+      "maxEditDistance": 2,
+      "minPrefixLength": 10
+    },
+    "internalReference": {
+      "enabled": true,
+      "severity": "error",
+      "allowExternal": true,
+      "allowAnchors": true,
+      "allowMailto": true
+    },
+    "frontMatterFilename": {
+      "enabled": true,
+      "severity": "error",
+      "check": ["topic", "source", "slug", "year", "original"]
+    }
+  }
+}
