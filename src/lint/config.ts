@@ -49,3 +49,28 @@ export const DEFAULT_LINT_CONFIG: LintRulesConfig = {
     },
   },
 };
+
+/** Structured error for invalid lint configuration files. */
+export class LintConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LintConfigError';
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readSeverity(value: unknown, fallback: LintSeverity): LintSeverity {
+  if (value === 'error' || value === 'warning') return value;
+  if (value !== undefined) throw new LintConfigError(`Invalid severity: ${String(value)}`);
+  return fallback;
+}
+
+function readBoolean(value: unknown, fallback: boolean): boolean {
+  if (typeof value === 'boolean') return value;
+  if (value !== undefined) throw new LintConfigError(`Expected boolean, received ${String(value)}`);
+  return fallback;
+}
+
