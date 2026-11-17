@@ -74,3 +74,23 @@ function readBoolean(value: unknown, fallback: boolean): boolean {
   return fallback;
 }
 
+function readPositiveInt(value: unknown, fallback: number, name: string): number {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value;
+  if (value !== undefined) throw new LintConfigError(`Expected non-negative integer for ${name}`);
+  return fallback;
+}
+
+function readPattern(value: unknown, fallback: string): string {
+  if (typeof value === 'string') {
+    try {
+      new RegExp(value);
+      return value;
+    } catch {
+      throw new LintConfigError(`Invalid regex pattern: ${value}`);
+    }
+  }
+  if (value !== undefined) throw new LintConfigError('hashSuffixPattern must be a string');
+  return fallback;
+}
+
+/** Deep-merge a validated partial config onto the defaults. */
