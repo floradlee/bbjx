@@ -1,0 +1,51 @@
+/** Load and validate lint configuration with safe defaults. */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type {
+  LintRuleName,
+  LintRulesConfig,
+  LintSeverity,
+} from './types.ts';
+
+export const DEFAULT_LINT_ROOT = 'content/2026';
+export const DEFAULT_CONFIG_PATH = 'config/lint-rules.json';
+
+export const RULE_NAMES: readonly LintRuleName[] = [
+  'duplicateTitle',
+  'similarSlug',
+  'internalReference',
+  'frontMatterFilename',
+];
+
+export const DEFAULT_LINT_CONFIG: LintRulesConfig = {
+  version: 1,
+  root: DEFAULT_LINT_ROOT,
+  rules: {
+    duplicateTitle: {
+      enabled: true,
+      severity: 'error',
+      normalize: 'punctuation-insensitive',
+      minTitleLength: 1,
+    },
+    similarSlug: {
+      enabled: true,
+      severity: 'warning',
+      hashSuffixPattern: '-[0-9a-f]{8}$',
+      minStemLength: 6,
+      maxEditDistance: 2,
+      minPrefixLength: 10,
+    },
+    internalReference: {
+      enabled: true,
+      severity: 'error',
+      allowExternal: true,
+      allowAnchors: true,
+      allowMailto: true,
+    },
+    frontMatterFilename: {
+      enabled: true,
+      severity: 'error',
+      check: ['topic', 'source', 'slug', 'year', 'original'],
+    },
+  },
+};
