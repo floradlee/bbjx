@@ -94,3 +94,84 @@ function readPattern(value: unknown, fallback: string): string {
 }
 
 /** Deep-merge a validated partial config onto the defaults. */
+export function mergeLintConfig(
+  input: unknown,
+  base: LintRulesConfig = DEFAULT_LINT_CONFIG,
+): LintRulesConfig {
+  if (input === undefined || input === null) return base;
+  if (!isRecord(input)) throw new LintConfigError('Lint config must be an object');
+  const rawRules = input.rules;
+  if (rawRules !== undefined && !isRecord(rawRules)) {
+    throw new LintConfigError('Lint config "rules" must be an object');
+  }
+  const rules = { ...base.rules };
+  if (rawRules) {
+    for (const name of RULE_NAMES) {
+      const raw = rawRules[name];
+      if (raw === undefined) continue;
+      if (!isRecord(raw)) throw new LintConfigError(`Rule "${name}" must be an object`);
+      const current = base.rules[name];
+      const common = {
+        enabled: readBoolean(raw.enabled, current.enabled),
+        severity: readSeverity(raw.severity, current.severity),
+      };
+      switch (name) {
+        case 'duplicateTitle': {
+          const normalize = raw.normalize ?? current.normalize;
+          if (normalize !== 'exact' && normalize !== 'punctuation-insensitive') {
+            throw new LintConfigError(`Invalid normalize mode: ${String(normalize)}`);
+          }
+          rules.duplicateTitle = {
+            ...common,
+            normalize,
+            minTitleLength: readPositiveInt(
+              raw.minTitleLength,
+              current.minTitleLength,
+              'minTitleLength',
+            ),
+          };
+          break;
+        }
+        case 'similarSlug':
+          rules.similarSlug = {
+            ...common,
+            hashSuffixPattern: readPattern(raw.hashSuffixPattern, current.hashSuffixPattern),
+            minStemLength: readPositiveInt(raw.minStemLength, current.minStemLength, 'minStemLength'),
+            maxEditDistance: readPositiveInt(
+              raw.maxEditDistance,
+              current.maxEditDistance,
+              'maxEditDistance',
+            ),
+            minPrefixLength: readPositiveInt(
+              raw.minPrefixLength,
+              current.minPrefixLength,
+              'minPrefixLength',
+            ),
+          };
+          break;
+        case 'internalReference':
+          rules.internalReference = {
+            ...common,
+            allowExternal: readBoolean(raw.allowExternal, current.allowExternal),
+            allowAnchors: readBoolean(raw.allowAnchors, current.allowAnchors),
+            allowMailto: readBoolean(raw.allowMailto, current.allowMailto),
+          };
+          break;
+        case 'frontMatterFilename': {
+          const allowed = ['topic', 'source', 'slug', 'year', 'original'];
+          const check = raw.check ?? current.check;
+          if (!Array.isArray(check) || check.some((f) => !allowed.includes(String(f)))) {
+            throw new LintConfigError(`Invalid frontMatterFilename.check list: ${String(check)}`);
+          }
+          rules.frontMatterFilename = {
+            ...common,
+            check: [...new Set(check as (typeof allowed)[number][])],
+          };
+          break;
+        }
+      }
+    }
+  }
+  const root = typeof input.root === 'string' && input.root.trim() ? input.root : base.root;
+  return { version: base.version, root, rules };
+}
