@@ -67,3 +67,20 @@ export interface LintDocument {
   readonly fields: Readonly<Record<string, string>>;
   readonly body: string;
 }
+
+export interface LintReport {
+  readonly root: string;
+  readonly documentCount: number;
+  readonly issues: readonly LintIssue[];
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly byRule: Readonly<Record<LintRuleName, number>>;
+  readonly ok: boolean;
+}
+
+export interface LintOptions {
+  readonly root?: string;
+  readonly config?: Partial<LintRulesConfig>;
+  readonly configPath?: string;
+  readonly only?: readonly LintRuleName[];
+}
