@@ -32,3 +32,21 @@ export interface InternalReferenceOptions {
   readonly allowMailto: boolean;
 }
 
+export interface FrontMatterFilenameOptions {
+  readonly enabled: boolean;
+  readonly severity: LintSeverity;
+  readonly check: readonly ('topic' | 'source' | 'slug' | 'year' | 'original')[];
+}
+
+export interface LintRuleOptionsMap {
+  readonly duplicateTitle: DuplicateTitleOptions;
+  readonly similarSlug: SimilarSlugOptions;
+  readonly internalReference: InternalReferenceOptions;
+  readonly frontMatterFilename: FrontMatterFilenameOptions;
+}
+
+export interface LintRulesConfig {
+  readonly version: number;
+  readonly root: string;
+  readonly rules: LintRuleOptionsMap;
+}
