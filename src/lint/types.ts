@@ -50,3 +50,20 @@ export interface LintRulesConfig {
   readonly root: string;
   readonly rules: LintRuleOptionsMap;
 }
+
+export interface LintIssue {
+  readonly rule: LintRuleName;
+  readonly severity: LintSeverity;
+  readonly code: string;
+  readonly message: string;
+  readonly file: string;
+  readonly related?: readonly string[];
+  readonly reference?: string;
+}
+
+export interface LintDocument {
+  /** Root-relative POSIX path, e.g. content/2026/栏目/来源/<slug>.md */
+  readonly path: string;
+  readonly fields: Readonly<Record<string, string>>;
+  readonly body: string;
+}
