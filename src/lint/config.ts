@@ -175,3 +175,20 @@ export function mergeLintConfig(
   const root = typeof input.root === 'string' && input.root.trim() ? input.root : base.root;
   return { version: base.version, root, rules };
 }
+
+/** Read lint rules from a JSON file on disk. */
+export function loadLintConfig(configPath: string = DEFAULT_CONFIG_PATH): LintRulesConfig {
+  let text: string;
+  try {
+    text = readFileSync(resolve(configPath), 'utf8');
+  } catch (error) {
+    throw new LintConfigError(`Cannot read lint config '${configPath}': ${(error as Error).message}`);
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new LintConfigError(`Invalid JSON in lint config '${configPath}': ${(error as Error).message}`);
+  }
+  return mergeLintConfig(parsed);
+}
