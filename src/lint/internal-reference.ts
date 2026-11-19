@@ -25,3 +25,18 @@ function decodeHref(href: string): string {
     return href;
   }
 }
+
+function posixNormalize(input: string): string {
+  const parts: string[] = [];
+  for (const part of input.split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      parts.pop();
+      continue;
+    }
+    parts.push(part);
+  }
+  return parts.join('/');
+}
+
+/** Resolve a reference from a source document path into a root-relative POSIX path. */
