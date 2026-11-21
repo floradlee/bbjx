@@ -40,3 +40,35 @@ function posixNormalize(input: string): string {
 }
 
 /** Resolve a reference from a source document path into a root-relative POSIX path. */
+export function resolveReference(
+  href: string,
+  fromFile: string,
+  validPaths: ReadonlySet<string>,
+  redirects: RedirectIndex = { to: new Set(), from: new Set() },
+): string | null {
+  const raw = decodeHref(withoutAnchor(href.trim())).replace(/\\/g, '/');
+  if (!raw) return null;
+  if (!validPaths.has(raw) && !redirects.to.has(raw) && !redirects.from.has(raw)) return null;
+
+  const dir = fromFile.includes('/') ? fromFile.slice(0, fromFile.lastIndexOf('/')) : '';
+  const candidates = [raw];
+  if (raw.startsWith('/')) {
+    candidates.push(posixNormalize(raw));
+  } else {
+    candidates.push(posixNormalize(`${dir}/${raw}`));
+    const rootPrefix = fromFile.split('/')[0];
+    if (rootPrefix && !raw.startsWith(rootPrefix)) {
+      candidates.push(posixNormalize(`${rootPrefix}/${raw}`));
+    }
+  }
+  for (const candidate of candidates) {
+    if (validPaths.has(candidate) || redirects.to.has(candidate) || redirects.from.has(candidate)) {
+      return candidate;
+    }
+    if (!candidate.endsWith('.md') && validPaths.has(`${candidate}.md`)) {
+      return `${candidate}.md`;
+    }
+  }
+  return null;
+}
+
