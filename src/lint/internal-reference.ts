@@ -82,3 +82,42 @@ function shouldIgnore(
   return false;
 }
 
+export function checkInternalReferences(
+  documents: readonly LintDocument[],
+  options: InternalReferenceOptions,
+  redirects: RedirectIndex = { to: new Set(), from: new Set() },
+): LintIssue[] {
+  if (!options.enabled) return [];
+  const validPaths = new Set(documents.map((d) => d.path));
+  const issues: LintIssue[] = [];
+
+  for (const doc of documents) {
+    const sources: string[] = [doc.body];
+    for (const value of Object.values(doc.fields)) sources.push(value);
+    const seenRefs = new Set<string>();
+    for (const source of sources) {
+      const patterns = [MD_LINK_RE, HTML_ATTR_RE, WIKI_LINK_RE];
+      for (const re of patterns) {
+        re.lastIndex = 0;
+        for (const match of source.matchAll(re)) {
+          const href = match[1].trim();
+          if (!href || seenRefs.has(href)) continue;
+          seenRefs.add(href);
+          if (shouldIgnore(href, options)) continue;
+          const resolved = resolveReference(href, doc.path, validPaths, redirects);
+          if (!resolved) {
+            issues.push({
+              rule: 'internalReference',
+              severity: options.severity,
+              code: 'BROKEN_INTERNAL_REFERENCE',
+              message: `Broken internal reference '${href}'`,
+              file: doc.path,
+              reference: href,
+            });
+          }
+        }
+      }
+    }
+  }
+  return issues;
+}
