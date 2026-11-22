@@ -72,3 +72,13 @@ export function resolveReference(
   return null;
 }
 
+function shouldIgnore(
+  href: string,
+  options: InternalReferenceOptions,
+): boolean {
+  if (ANCHOR_RE.test(href)) return options.allowAnchors;
+  if (MAILTO_RE.test(href)) return options.allowMailto;
+  if (EXTERNAL_RE.test(href)) return options.allowExternal;
+  return false;
+}
+
