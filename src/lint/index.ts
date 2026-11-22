@@ -63,3 +63,35 @@ export function loadDocuments(rootPath: string, baseDir: string = process.cwd())
 }
 
 /** Load redirect metadata (`to` path -> `from` original basename). */
+export function loadRedirects(
+  redirectPath: string = 'config/redirects.json',
+): { index: RedirectIndex; originalByPath: Map<string, string> } {
+  const to = new Set<string>();
+  const from = new Set<string>();
+  const originalByPath = new Map<string, string>();
+  if (!existsSync(resolve(redirectPath))) return { index: { to, from }, originalByPath };
+  const parsed: unknown = JSON.parse(readFileSync(resolve(redirectPath), 'utf8'));
+  if (typeof parsed !== 'object' || parsed === null || !('redirects' in parsed)) {
+    return { index: { to, from }, originalByPath };
+  }
+  const entries = (parsed as { redirects: unknown }).redirects;
+  if (!Array.isArray(entries)) return { index: { to, from }, originalByPath };
+  for (const entry of entries) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const { to: target, from: source } = entry as { to?: unknown; from?: unknown };
+    if (typeof target === 'string') to.add(target);
+    if (typeof source === 'string') from.add(source);
+    if (typeof target === 'string' && typeof source === 'string') {
+      originalByPath.set(target, source);
+    }
+  }
+  return { index: { to, from }, originalByPath };
+}
+
+/** Resolve effective configuration from optional config file and overrides. */
+export function resolveConfig(options: LintOptions = {}): LintRulesConfig {
+  if (options.configPath) return loadLintConfig(options.configPath);
+  const loaded = loadLintConfig(DEFAULT_CONFIG_PATH);
+  return options.config ? mergeLintConfig(options.config, loaded) : loaded;
+}
+
