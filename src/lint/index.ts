@@ -95,3 +95,59 @@ export function resolveConfig(options: LintOptions = {}): LintRulesConfig {
   return options.config ? mergeLintConfig(options.config, loaded) : loaded;
 }
 
+function emptyByRule(): Record<LintRuleName, number> {
+  return {
+    duplicateTitle: 0,
+    similarSlug: 0,
+    internalReference: 0,
+    frontMatterFilename: 0,
+  };
+}
+
+/** Run all enabled lint rules over a corpus and return a structured report. */
+export function lintContent(options: LintOptions = {}): LintReport {
+  const config = resolveConfig(options);
+  const root = options.root ?? config.root ?? DEFAULT_LINT_ROOT;
+  const documents = loadDocuments(root);
+  const { index: redirects, originalByPath } = loadRedirects();
+  const enabled = new Set<LintRuleName>(
+    options.only ?? RULE_NAMES.filter((name) => config.rules[name].enabled),
+  );
+
+  let issues: LintIssue[] = [];
+  if (enabled.has('duplicateTitle')) {
+    issues.push(...checkDuplicateTitles(documents, config.rules.duplicateTitle));
+  }
+  if (enabled.has('similarSlug')) {
+    issues.push(...checkSimilarSlugs(documents, config.rules.similarSlug));
+  }
+  if (enabled.has('internalReference')) {
+    issues.push(...checkInternalReferences(documents, config.rules.internalReference, redirects));
+  }
+  if (enabled.has('frontMatterFilename')) {
+    issues.push(...checkFrontMatterFilename(documents, config.rules.frontMatterFilename, originalByPath));
+  }
+
+  issues = issues.sort((a, b) =>
+    a.file.localeCompare(b.file) ||
+    a.code.localeCompare(b.code) ||
+    a.message.localeCompare(b.message),
+  );
+  const byRule = emptyByRule();
+  let errorCount = 0;
+  let warningCount = 0;
+  for (const issue of issues) {
+    byRule[issue.rule] += 1;
+    if (issue.severity === 'error') errorCount += 1;
+    else warningCount += 1;
+  }
+  return {
+    root,
+    documentCount: documents.length,
+    issues,
+    errorCount,
+    warningCount,
+    byRule,
+    ok: errorCount === 0,
+  };
+}
