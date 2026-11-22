@@ -151,3 +151,16 @@ export function lintContent(options: LintOptions = {}): LintReport {
     ok: errorCount === 0,
   };
 }
+
+/** Format a lint report for human-readable CLI output. */
+export function formatReport(report: LintReport): string {
+  const lines = [
+    `Lint root: ${report.root} (${report.documentCount} documents)`,
+    `Errors: ${report.errorCount}, Warnings: ${report.warningCount}`,
+  ];
+  for (const issue of report.issues) {
+    lines.push(`[${issue.severity}] ${issue.code} ${issue.file}: ${issue.message}`);
+  }
+  lines.push(report.ok ? 'OK' : 'FAILED');
+  return lines.join('\n');
+}
