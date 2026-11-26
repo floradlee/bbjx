@@ -186,6 +186,9 @@ export function validateRedirectMap(map: RedirectMap): string[] {
   if (map.totalRedirects !== map.redirects.length) {
     errors.push(`totalRedirects (${map.totalRedirects}) != redirects.length (${map.redirects.length})`);
   }
+  const rootPrefix = typeof map.root === 'string' && map.root.trim()
+    ? map.root.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : posixPath(CONTENT_ROOT, DEFAULT_YEAR);
   for (const entry of map.redirects) {
     if (!entry.from || entry.from.includes('/') || entry.from.includes('\\')) {
       errors.push(`invalid redirect from: ${entry.from}`);
