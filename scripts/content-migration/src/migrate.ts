@@ -190,8 +190,8 @@ export function validateRedirectMap(map: RedirectMap): string[] {
     ? map.root.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : posixPath(CONTENT_ROOT, DEFAULT_YEAR);
   for (const entry of map.redirects) {
-    if (!entry.from || entry.from.includes('/') || entry.from.includes('\\')) {
-      errors.push(`invalid redirect from: ${entry.from}`);
+    if (!entry || !entry.from || entry.from.includes('/') || entry.from.includes('\\')) {
+      errors.push(`invalid redirect from: ${entry?.from}`);
     }
     if (!entry.to.startsWith(posixPath(CONTENT_ROOT, map.root.split('/').pop() ?? DEFAULT_YEAR) + '/')) {
       errors.push(`redirect target outside content root: ${entry.to}`);
