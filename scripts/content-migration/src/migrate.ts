@@ -179,6 +179,10 @@ export function validateRedirectMap(map: RedirectMap): string[] {
   const errors: string[] = [];
   const froms = new Set<string>();
   const tos = new Set<string>();
+  if (!Array.isArray(map.redirects)) {
+    errors.push('redirects must be an array');
+    return errors;
+  }
   if (map.totalRedirects !== map.redirects.length) {
     errors.push(`totalRedirects (${map.totalRedirects}) != redirects.length (${map.redirects.length})`);
   }
