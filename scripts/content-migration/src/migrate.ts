@@ -193,8 +193,8 @@ export function validateRedirectMap(map: RedirectMap): string[] {
     if (!entry || !entry.from || entry.from.includes('/') || entry.from.includes('\\')) {
       errors.push(`invalid redirect from: ${entry?.from}`);
     }
-    if (!entry.to.startsWith(posixPath(CONTENT_ROOT, map.root.split('/').pop() ?? DEFAULT_YEAR) + '/')) {
-      errors.push(`redirect target outside content root: ${entry.to}`);
+    if (typeof entry?.to !== 'string' || !entry.to.startsWith(`${rootPrefix}/`)) {
+      errors.push(`redirect target outside content root: ${entry?.to}`);
     }
     if (entry.to.includes('..') || entry.to.includes('\\')) {
       errors.push(`unsafe redirect target: ${entry.to}`);
