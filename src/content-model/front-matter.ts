@@ -92,6 +92,7 @@ function quoteYaml(value: string): string {
  * Throws ContentParseError with a specific code for malformed front matter.
  */
 export function parseFrontMatter(content: string): FrontMatterParseResult | null {
+  if (typeof content !== 'string') return null;
   const normalized = normalizeText(content);
   if (!normalized.startsWith(`${FRONT_MATTER_DELIMITER}\n`)) return null;
   const end = normalized.indexOf(`\n${FRONT_MATTER_DELIMITER}\n`, FRONT_MATTER_DELIMITER.length);
