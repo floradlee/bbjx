@@ -196,7 +196,7 @@ export function validateRedirectMap(map: RedirectMap): string[] {
     if (typeof entry?.to !== 'string' || !entry.to.startsWith(`${rootPrefix}/`)) {
       errors.push(`redirect target outside content root: ${entry?.to}`);
     }
-    if (entry.to.includes('..') || entry.to.includes('\\')) {
+    if (typeof entry?.to === 'string' && (entry.to.includes('..') || entry.to.includes('\\'))) {
       errors.push(`unsafe redirect target: ${entry.to}`);
     }
     if (froms.has(entry.from)) errors.push(`duplicate redirect from: ${entry.from}`);
