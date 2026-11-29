@@ -199,10 +199,10 @@ export function validateRedirectMap(map: RedirectMap): string[] {
     if (typeof entry?.to === 'string' && (entry.to.includes('..') || entry.to.includes('\\'))) {
       errors.push(`unsafe redirect target: ${entry.to}`);
     }
-    if (froms.has(entry.from)) errors.push(`duplicate redirect from: ${entry.from}`);
-    if (tos.has(entry.to)) errors.push(`duplicate redirect to: ${entry.to}`);
-    froms.add(entry.from);
-    tos.add(entry.to);
+    if (froms.has(entry?.from)) errors.push(`duplicate redirect from: ${entry.from}`);
+    if (tos.has(entry?.to)) errors.push(`duplicate redirect to: ${entry.to}`);
+    froms.add(entry?.from);
+    tos.add(entry?.to);
   }
   return errors;
 }
