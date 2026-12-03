@@ -73,3 +73,12 @@ export interface TestSuiteSummary {
   readonly todo: number;
   readonly failures: readonly string[];
 }
+
+export interface QualitySummary {
+  readonly generatedAt: string;
+  readonly ok: boolean;
+  readonly blockingFailures: number;
+  readonly gates: readonly GateResult[];
+  readonly validationPath: string;
+  readonly testsPath: string;
+}
