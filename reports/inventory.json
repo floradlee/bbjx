@@ -1,19 +1,14 @@
 {
   "generatedAt": "2026-12-10T00:00:00.000Z",
   "root": "C:\\Users\\13035\\AppData\\Roaming\\kiro-account-manager\\github-projects\\floradlee__e887f877\\bbjx",
-  "totalMarkdownFiles": 500,
-  "scannedFiles": 500,
-  "validFiles": 499,
-  "filesWithAnomalies": 1,
-  "yearCounts": {
-    "2026": 499,
-    "2926": 1
-  },
-  "sectionCount": 383,
-  "sourceCount": 469,
-  "anomalyCounts": {
-    "UNEXPECTED_YEAR": 1
-  },
+  "totalMarkdownFiles": 0,
+  "scannedFiles": 0,
+  "validFiles": 0,
+  "filesWithAnomalies": 0,
+  "yearCounts": {},
+  "sectionCount": 0,
+  "sourceCount": 0,
+  "anomalyCounts": {},
   "collisionCount": 0,
   "files": [
     {
