@@ -47,3 +47,18 @@ export interface ValidationSummary {
   };
   readonly ok: boolean;
 }
+
+export interface TestSummary {
+  readonly generatedAt: string;
+  readonly suites: readonly TestSuiteSummary[];
+  readonly totals: {
+    readonly suites: number;
+    readonly tests: number;
+    readonly pass: number;
+    readonly fail: number;
+    readonly cancelled: number;
+    readonly skipped: number;
+    readonly todo: number;
+  };
+  readonly ok: boolean;
+}
