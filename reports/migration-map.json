@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-10T00:00:00.000Z",
   "strategy": "<year>__<section>--<title>--<source>.md in docs/corpus",
   "targetDirectory": "docs/corpus",
-  "totalMappings": 500,
+  "totalMappings": 0,
   "collisionGroups": 0,
   "mappings": [
     {
