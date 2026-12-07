@@ -164,3 +164,23 @@ export function runQualityGate(options: QualityGateOptions): QualityGateOutcome 
   const validationText = formatValidationText(results, summary);
   return { summary, results, validationText, testsText };
 }
+
+function t0Of(started: number): number {
+  return Math.max(0, Date.now() - started);
+}
+
+export function formatValidationText(results: readonly GateResult[], summary: QualitySummary): string {
+  const lines = ['Quality gates:'];
+  for (const gate of results) {
+    const tag = gate.status.toUpperCase().padEnd(4);
+    lines.push(`  [${tag}] ${gate.name}: ${gate.summary}`);
+    for (const detail of gate.details.slice(0, 12)) lines.push(`      ${detail}`);
+    if (gate.details.length > 12) lines.push(`      ... (${gate.details.length - 12} more)`);
+  }
+  lines.push(
+    summary.ok
+      ? `QUALITY GATES OK (${results.length} gates)`
+      : `QUALITY GATES FAILED (${summary.blockingFailures} blocking gate(s))`,
+  );
+  return lines.join('\n');
+}
