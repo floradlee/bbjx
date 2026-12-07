@@ -32,3 +32,76 @@ function cleanFailureDetails(lines: readonly string[]): string[] {
   }
   return details;
 }
+
+/**
+ * Extract per-suite and total counts plus failure messages from TAP text.
+ * Accepts output from `node --test --test-reporter=tap`.
+ */
+export function parseTapOutput(tap: string, generatedAt = new Date().toISOString()): TapParseResult {
+  const lines = tap.replace(/\r\n/g, '\n').split('\n');
+  const suites: TestSuiteSummary[] = [];
+  let current: {
+    name: string;
+    tests: number;
+    pass: number;
+    fail: number;
+    cancelled: number;
+    skipped: number;
+    todo: number;
+    failures: string[];
+    detailLines: string[];
+  } | null = null;
+
+  for (const line of lines) {
+    const subtest = line.match(/^# Subtest: (.+)$/);
+    if (subtest) {
+      if (current) suites.push(finalizeSuite(current));
+      current = {
+        name: subtest[1].trim(),
+        tests: 0,
+        pass: 0,
+        fail: 0,
+        cancelled: 0,
+        skipped: 0,
+        todo: 0,
+        failures: [],
+        detailLines: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    const ok = line.match(/^(ok|not ok)\s+\d+\s*-\s*(.*)$/);
+    if (ok) {
+      current.tests += 1;
+      if (/^# SKIP/.test(ok[2])) current.skipped += 1;
+      else if (/^# TODO/.test(ok[2])) current.todo += 1;
+      else if (ok[1] === 'ok') current.pass += 1;
+      else {
+        current.fail += 1;
+        current.failures.push(ok[2].trim());
+      }
+      continue;
+    }
+    if (line.startsWith('    ') || line.startsWith('  ')) {
+      current.detailLines.push(line);
+    }
+  }
+  if (current) suites.push(finalizeSuite(current));
+
+  const totals = {
+    suites: parseCount(tap, 'suites'),
+    tests: parseCount(tap, 'tests'),
+    pass: parseCount(tap, 'pass'),
+    fail: parseCount(tap, 'fail'),
+    cancelled: parseCount(tap, 'cancelled'),
+    skipped: parseCount(tap, 'skipped'),
+    todo: parseCount(tap, 'todo'),
+  };
+  const summary: TestSummary = {
+    generatedAt,
+    suites,
+    totals,
+    ok: totals.fail === 0 && totals.cancelled === 0 && totals.tests > 0,
+  };
+  return { summary, diagnostics: suites.flatMap((suite) => suite.failures) };
+}
