@@ -129,3 +129,18 @@ function finalizeSuite(suite: {
     failures: details.length > 0 ? details : suite.failures,
   };
 }
+
+export function formatTestSummary(summary: TestSummary): string {
+  const { totals } = summary;
+  const lines = [
+    `Tests: ${totals.tests} total, ${totals.pass} pass, ${totals.fail} fail, ` +
+      `${totals.skipped} skipped, ${totals.cancelled} cancelled, ${totals.todo} todo` +
+      ` (${totals.suites} suites)`,
+  ];
+  for (const suite of summary.suites) {
+    lines.push(`  ${suite.fail === 0 ? 'PASS' : 'FAIL'} ${suite.name}: ${suite.pass}/${suite.tests}`);
+    for (const failure of suite.failures) lines.push(`    - ${failure}`);
+  }
+  lines.push(summary.ok ? 'TESTS OK' : 'TESTS FAILED');
+  return lines.join('\n');
+}
