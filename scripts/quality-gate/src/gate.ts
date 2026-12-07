@@ -32,3 +32,15 @@ function writeJson(path: string, value: unknown): void {
 }
 
 /** Build a gate entry with consistent fields. */
+export function makeGate(
+  name: GateName,
+  status: GateResult['status'],
+  summary: string,
+  details: readonly string[],
+  durationMs: number,
+  reportPath?: string,
+): GateResult {
+  return { name, status, blocking: status === 'fail', durationMs, summary, details, reportPath };
+}
+
+/** Run all gates and write machine-readable reports under reportsDir. */
