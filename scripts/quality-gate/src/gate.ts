@@ -44,3 +44,123 @@ export function makeGate(
 }
 
 /** Run all gates and write machine-readable reports under reportsDir. */
+export function runQualityGate(options: QualityGateOptions): QualityGateOutcome {
+  const started = Date.now();
+  const reportsDir = resolve(options.reportsDir);
+  const validationPath = resolve(reportsDir, 'validation-summary.json');
+  const testsPath = resolve(reportsDir, 'test-summary.json');
+  const qualityPath = resolve(reportsDir, 'quality-summary.json');
+  const results: GateResult[] = [];
+
+  let inventoryResult: ReturnType<typeof runValidationGate> | null = null;
+  let validationMs = 0;
+  try {
+    const t0 = Date.now();
+    inventoryResult = runValidationGate(options);
+    validationMs = Date.now() - t0;
+    results.push(makeGate(
+      'inventory',
+      'pass',
+      `Inventory generated: ${inventoryResult.summary.inventory.totalMarkdownFiles} files, ` +
+        `${inventoryResult.summary.inventory.collisionCount} collision(s)`,
+      [inventoryResult.generated.inventoryPath, inventoryResult.generated.migrationPath],
+      validationMs,
+      'reports/inventory.json',
+    ));
+    const validationErrors = inventoryResult.errors;
+    results.push(makeGate(
+      'validation',
+      validationErrors.length > 0 ? 'fail' : 'pass',
+      validationErrors.length > 0
+        ? `${validationErrors.length} blocking validation error(s)`
+        : 'Validation passed: inventory, redirects, content tree and lint',
+      validationErrors,
+      validationMs,
+      'reports/validation-summary.json',
+    ));
+    writeJson(validationPath, inventoryResult.summary);
+  } catch (error) {
+    results.push(makeGate('inventory', 'fail', `Inventory generation failed: ${String(error)}`, [String(error)], Date.now() - t0Of(started)));
+    results.push(makeGate('validation', 'fail', 'Validation skipped due to inventory failure', [String(error)], 0));
+  }
+
+  const lintReport = inventoryResult?.lint;
+  if (lintReport) {
+    const warningCount = lintReport.warningCount;
+    results.push(makeGate(
+      'lint',
+      lintReport.ok ? (warningCount > 0 ? 'warn' : 'pass') : 'fail',
+      `Lint: ${lintReport.errorCount} error(s), ${warningCount} warning(s) over ${lintReport.documentCount} documents`,
+      lintReport.issues.map((issue) => `[${issue.severity}] ${issue.code} ${issue.file}: ${issue.message}`),
+      validationMs,
+      'reports/validation-summary.json',
+    ));
+  } else {
+    results.push(makeGate('lint', 'fail', 'Lint did not run', ['Validation gate failed before lint'], 0));
+  }
+
+  let testsText = '';
+  if (options.skipTests) {
+    results.push(makeGate('tests', 'warn', 'Tests skipped by option', ['--skip-tests'], 0));
+  } else {
+    const t0 = Date.now();
+    try {
+      const output = execFileSync(
+        process.execPath,
+        ['--test', '--test-reporter=tap', ...(options.testPattern ?? DEFAULT_TEST_PATTERN)],
+        { cwd: options.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 },
+      );
+      const { summary } = parseTapOutput(output);
+      testsText = formatTestSummary(summary);
+      writeJson(testsPath, summary);
+      results.push(makeGate(
+        'tests',
+        summary.ok ? 'pass' : 'fail',
+        `${summary.totals.pass}/${summary.totals.tests} tests passed across ${summary.totals.suites} suites`,
+        summary.suites.filter((suite) => suite.fail > 0).flatMap((suite) => suite.failures),
+        Date.now() - t0,
+        'reports/test-summary.json',
+      ));
+    } catch (error) {
+      const output = [
+        String((error as { stdout?: string | Buffer }).stdout ?? ''),
+        String((error as { stderr?: string | Buffer }).stderr ?? ''),
+      ].join('\n');
+      testsText = output;
+      const { summary } = parseTapOutput(output);
+      writeJson(testsPath, summary);
+      results.push(makeGate(
+        'tests',
+        'fail',
+        `Unit tests failed (${summary.totals.fail} failing)`,
+        summary.suites.filter((suite) => suite.fail > 0).flatMap((suite) => suite.failures).slice(0, 20),
+        Date.now() - t0,
+        'reports/test-summary.json',
+      ));
+    }
+  }
+
+  const t0 = Date.now();
+  const docs = runDocsGate({ root: options.root, ...options.docs });
+  results.push(makeGate(
+    'docs',
+    docs.ok ? 'pass' : 'fail',
+    docs.ok ? 'README, CHANGELOG and CI workflow checks passed' : `${docs.errors.length} documentation gate error(s)`,
+    docs.errors,
+    Date.now() - t0,
+  ));
+
+  const blockingFailures = results.filter((gate) => gate.blocking).length;
+  const summary: QualitySummary = {
+    generatedAt: new Date().toISOString(),
+    ok: blockingFailures === 0,
+    blockingFailures,
+    gates: results,
+    validationPath: 'reports/validation-summary.json',
+    testsPath: 'reports/test-summary.json',
+  };
+  writeJson(qualityPath, summary);
+
+  const validationText = formatValidationText(results, summary);
+  return { summary, results, validationText, testsText };
+}
