@@ -105,3 +105,27 @@ export function parseTapOutput(tap: string, generatedAt = new Date().toISOString
   };
   return { summary, diagnostics: suites.flatMap((suite) => suite.failures) };
 }
+
+function finalizeSuite(suite: {
+  name: string;
+  tests: number;
+  pass: number;
+  fail: number;
+  cancelled: number;
+  skipped: number;
+  todo: number;
+  failures: string[];
+  detailLines: string[];
+}): TestSuiteSummary {
+  const details = cleanFailureDetails(suite.detailLines);
+  return {
+    name: suite.name,
+    tests: suite.tests,
+    pass: suite.pass,
+    fail: suite.fail,
+    cancelled: suite.cancelled,
+    skipped: suite.skipped,
+    todo: suite.todo,
+    failures: details.length > 0 ? details : suite.failures,
+  };
+}
