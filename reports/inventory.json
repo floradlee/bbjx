@@ -16,5 +16,34 @@
     "MISSING_SOURCE_SEPARATOR": 2
   },
   "collisionCount": 0,
-  "files": []
+  "files": [
+    {
+      "original": "CHANGELOG.md",
+      "hasLeadingBrace": false,
+      "year": null,
+      "section": null,
+      "title": "CHANGELOG",
+      "source": null,
+      "anomalies": [
+        "MISSING_LEADING_BRACE",
+        "MISSING_YEAR",
+        "MISSING_SOURCE_SEPARATOR"
+      ],
+      "valid": false
+    },
+    {
+      "original": "README.md",
+      "hasLeadingBrace": false,
+      "year": null,
+      "section": null,
+      "title": "README",
+      "source": null,
+      "anomalies": [
+        "MISSING_LEADING_BRACE",
+        "MISSING_YEAR",
+        "MISSING_SOURCE_SEPARATOR"
+      ],
+      "valid": false
+    }
+  ]
 }
