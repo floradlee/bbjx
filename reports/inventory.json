@@ -4,8 +4,10 @@
   "totalMarkdownFiles": 2,
   "scannedFiles": 2,
   "validFiles": 0,
-  "filesWithAnomalies": 0,
-  "yearCounts": {},
+  "filesWithAnomalies": 2,
+  "yearCounts": {
+    "unknown": 2
+  },
   "sectionCount": 0,
   "sourceCount": 0,
   "anomalyCounts": {},
