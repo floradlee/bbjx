@@ -10,7 +10,11 @@
   },
   "sectionCount": 0,
   "sourceCount": 0,
-  "anomalyCounts": {},
+  "anomalyCounts": {
+    "MISSING_LEADING_BRACE": 2,
+    "MISSING_YEAR": 2,
+    "MISSING_SOURCE_SEPARATOR": 2
+  },
   "collisionCount": 0,
   "files": []
 }
