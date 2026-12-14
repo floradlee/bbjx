@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-26T14:03:11.994Z",
+  "ok": false,
+  "blockingFailures": 3,
+  "gates": [
+    {
+      "name": "inventory",
+      "status": "pass",
+      "blocking": false,
+      "durationMs": 193,
+      "summary": "Inventory generated: 2 files, 0 collision(s)",
+      "details": [
+        "C:\\Users\\13035\\AppData\\Roaming\\kiro-account-manager\\github-projects\\floradlee__e887f877\\bbjx\\reports\\inventory.json",
+        "C:\\Users\\13035\\AppData\\Roaming\\kiro-account-manager\\github-projects\\floradlee__e887f877\\bbjx\\reports\\migration-map.json"
+      ],
+      "reportPath": "reports/inventory.json"
+    },
+    {
+      "name": "validation",
+      "status": "fail",
+      "blocking": true,
+      "durationMs": 193,
+      "summary": "3 blocking validation error(s)",
+      "details": [
+        "inventory: invalid filename CHANGELOG.md (MISSING_LEADING_BRACE,MISSING_YEAR,MISSING_SOURCE_SEPARATOR)",
+        "inventory: invalid filename README.md (MISSING_LEADING_BRACE,MISSING_YEAR,MISSING_SOURCE_SEPARATOR)",
+        "lint: frontMatterFilename/YEAR_MISMATCH content/2026/科普红利/哔哩私募/5-3-0f258274.md: Front matter 'year' ('2926') disagrees with filename ('2026')"
+      ],
+      "reportPath": "reports/validation-summary.json"
+    },
+    {
+      "name": "lint",
+      "status": "fail",
+      "blocking": true,
+      "durationMs": 193,
+      "summary": "Lint: 1 error(s), 0 warning(s) over 500 documents",
+      "details": [
+        "[error] YEAR_MISMATCH content/2026/科普红利/哔哩私募/5-3-0f258274.md: Front matter 'year' ('2926') disagrees with filename ('2026')"
+      ],
+      "reportPath": "reports/validation-summary.json"
+    },
+    {
+      "name": "tests",
+      "status": "fail",
+      "blocking": true,
+      "durationMs": 229,
+      "summary": "Unit tests failed (0 failing)",
+      "details": [
+        "buildSlug",
+        "front matter serialization and validation",
+        "planContentMigration",
+        "redirect map validation",
+        "applyContentMigration and validateContentTree",
+        "parseFilename",
+        "canonical naming"
+      ],
+      "reportPath": "reports/test-summary.json"
+    },
+    {
+      "name": "docs",
+      "status": "pass",
+      "blocking": false,
+      "durationMs": 0,
+      "summary": "README, CHANGELOG and CI workflow checks passed",
+      "details": []
+    }
+  ],
+  "validationPath": "reports/validation-summary.json",
+  "testsPath": "reports/test-summary.json"
+}
