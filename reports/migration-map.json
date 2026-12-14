@@ -4,5 +4,42 @@
   "targetDirectory": "docs/corpus",
   "totalMappings": 2,
   "collisionGroups": 0,
-  "mappings": []
+  "mappings": [
+    {
+      "original": "CHANGELOG.md",
+      "target": "unknown__changelog.md",
+      "targetPath": "docs/corpus/unknown__changelog.md",
+      "year": "unknown",
+      "section": null,
+      "title": "CHANGELOG",
+      "source": null,
+      "anomalies": [
+        "MISSING_LEADING_BRACE",
+        "MISSING_YEAR",
+        "MISSING_SOURCE_SEPARATOR"
+      ],
+      "contentHash": "eb3036f2eedc2ec871be02c9ce9e23dd3d6612a4ecfb559a7bbb98bfa534a7b1",
+      "sizeBytes": 7811,
+      "collisionGroup": null,
+      "renameRequired": true
+    },
+    {
+      "original": "README.md",
+      "target": "unknown__readme.md",
+      "targetPath": "docs/corpus/unknown__readme.md",
+      "year": "unknown",
+      "section": null,
+      "title": "README",
+      "source": null,
+      "anomalies": [
+        "MISSING_LEADING_BRACE",
+        "MISSING_YEAR",
+        "MISSING_SOURCE_SEPARATOR"
+      ],
+      "contentHash": "36c0539a2fc8e906d3591b0deaf5f40b4408f6a47d7eac32b8428ddadc64ce33",
+      "sizeBytes": 9834,
+      "collisionGroup": null,
+      "renameRequired": true
+    }
+  ]
 }
