@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-26T14:03:11.993Z",
+  "suites": [
+    {
+      "name": "buildSlug",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "buildSlug"
+      ]
+    },
+    {
+      "name": "extractDate",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "front matter serialization and validation",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "front matter serialization and validation"
+      ]
+    },
+    {
+      "name": "planContentMigration",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "planContentMigration"
+      ]
+    },
+    {
+      "name": "redirect map validation",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "redirect map validation"
+      ]
+    },
+    {
+      "name": "applyContentMigration and validateContentTree",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "applyContentMigration and validateContentTree"
+      ]
+    },
+    {
+      "name": "CLI",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "stripExtension",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": []
+    },
+    {
+      "name": "parseFilename",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "parseFilename"
+      ]
+    },
+    {
+      "name": "canonical naming",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failures": [
+        "canonical naming"
+      ]
+    }
+  ],
+  "totals": {
+    "suites": 0,
+    "tests": 0,
+    "pass": 0,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "ok": false
+}
