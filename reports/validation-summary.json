@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-26T14:03:11.572Z",
+  "root": "C:\\Users\\13035\\AppData\\Roaming\\kiro-account-manager\\github-projects\\floradlee__e887f877\\bbjx",
+  "inventory": {
+    "totalMarkdownFiles": 2,
+    "validFiles": 0,
+    "filesWithAnomalies": 2,
+    "collisionCount": 0,
+    "anomalyCounts": {
+      "MISSING_LEADING_BRACE": 2,
+      "MISSING_YEAR": 2,
+      "MISSING_SOURCE_SEPARATOR": 2
+    }
+  },
+  "migration": {
+    "totalMappings": 2,
+    "collisionGroups": 0,
+    "targetDirectory": "docs/corpus"
+  },
+  "lint": {
+    "ok": false,
+    "documentCount": 500,
+    "errorCount": 1,
+    "warningCount": 0,
+    "byRule": {
+      "duplicateTitle": 0,
+      "similarSlug": 0,
+      "internalReference": 0,
+      "frontMatterFilename": 1
+    },
+    "blockingErrors": [
+      "frontMatterFilename/YEAR_MISMATCH content/2026/科普红利/哔哩私募/5-3-0f258274.md: Front matter 'year' ('2926') disagrees with filename ('2026')"
+    ]
+  },
+  "redirects": {
+    "totalRedirects": 500,
+    "errors": []
+  },
+  "ok": false
+}
