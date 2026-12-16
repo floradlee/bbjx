@@ -72,3 +72,33 @@ bbjx/
 
 Shared logic lives in `src/`; the `scripts/` packages re-export those modules and provide CLI entry points. See [docs/content-taxonomy.md](docs/content-taxonomy.md) for the exact metadata contract.
 
+## Commands
+
+### Unit tests
+
+```bash
+node --test 'scripts/*/test/*.test.ts'
+```
+
+`node --test` discovers the migration and filename-normalizer suites. The quality gate runs the same command with `--test-reporter=tap` and parses the TAP stream into `reports/test-summary.json`.
+
+### Content migration
+
+```bash
+node scripts/content-migration/src/cli.ts --plan      # dry-run, optionally --output <file.json>
+node scripts/content-migration/src/cli.ts --apply     # write content/2026 + config/redirects.json
+node scripts/content-migration/src/cli.ts --validate  # check tree against redirects
+```
+
+Flags: `--root <dir>`, `--redirects <path>`, `--generated-at <ISO-8601>`, `--output <path>` (plan mode). The `package.json` scripts (`plan`, `apply`, `validate`) wrap these commands.
+
+`--plan` never modifies the corpus. `--apply` writes normalized documents, deletes consumed root-level originals, and regenerates `config/redirects.json`. Plan generation throws a structured `ContentParseError` or `FilenameParseError` on duplicate targets or unsafe path segments instead of silently overwriting files.
+
+### Inventory reports
+
+```bash
+node scripts/inventory/src/cli.ts --root . --reports-dir reports --target-dir docs/corpus
+```
+
+Writes `inventory.json` and `migration-map.json`, and fails on canonical target collisions. The quality gate calls `generateReports()` directly with the same options.
+
