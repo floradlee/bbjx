@@ -184,3 +184,35 @@ export function formatValidationText(results: readonly GateResult[], summary: Qu
   );
   return lines.join('\n');
 }
+
+function parseFlags(argv: readonly string[]): { root: string; reportsDir: string; skipTests: boolean } {
+  const flags = new Map<string, string>();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith('--')) continue;
+    const [key, inlineValue] = arg.slice(2).split('=', 2);
+    flags.set(key, inlineValue ?? argv[++i] ?? '');
+  }
+  return {
+    root: resolve(flags.get('root') ?? '.'),
+    reportsDir: resolve(flags.get('reports-dir') ?? 'reports'),
+    skipTests: flags.has('skip-tests'),
+  };
+}
+
+function main(argv: readonly string[]): void {
+  const options = parseFlags(argv);
+  const outcome = runQualityGate({
+    root: options.root,
+    reportsDir: options.reportsDir,
+    skipTests: options.skipTests,
+  });
+  process.stdout.write(`${outcome.validationText}\n`);
+  if (outcome.testsText) process.stdout.write(`${outcome.testsText}\n`);
+  if (!outcome.summary.ok) process.exitCode = 1;
+}
+
+const entry = process.argv[1]?.replace(/\\/g, '/');
+if (entry && import.meta.url.endsWith(entry.slice(entry.lastIndexOf('/') + 1))) {
+  main(process.argv.slice(2));
+}
