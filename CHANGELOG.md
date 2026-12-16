@@ -72,3 +72,30 @@ Initial corpus migration and inventory toolchain.
 - `validateRedirectMap` rejects `..` segments, backslashes, and targets outside `content/<root>`; older redirect maps containing such targets will fail `--validate`.
 - `config/content-schema.json` sets `additionalProperties: false` and requires `title`, `date`, `topic`, `source`, `slug` and `status`. Documents with extra front matter keys are no longer accepted.
 
+## Migration steps
+
+Upgrading from **0.1.0** to **1.0.0**:
+
+1. **Back up the current corpus and redirect map** before running destructive commands:
+   ```bash
+   cp -r content content.backup
+   cp config/redirects.json config/redirects.json.backup
+   ```
+2. **Restore root-level originals** (if you need to re-run a migration) or keep the already-migrated `content/2026/` tree. Do not run `--apply` on a tree without root-level originals; it would compute an empty plan and overwrite `config/redirects.json`.
+3. **Regenerate slugs and redirects** with the 0.2.0+ grammar:
+   ```bash
+   node scripts/content-migration/src/cli.ts --plan --output reports/plan.json
+   node scripts/content-migration/src/cli.ts --apply
+   ```
+   Review `reports/plan.json` for `UNEXPECTED_YEAR` / `review` entries and any warnings before applying.
+4. **Publish a 301 redirect for every legacy link**: look up the original basename in `config/redirects.json` (`from`) and redirect to `to`. Keep the file even after the old root-level files are gone.
+5. **Update front matter** to conform to `config/content-schema.json`: keep only the listed keys, use `YYYY-MM-DD` dates, lowercase URL-safe `slug`, and one of `draft`, `published`, `archived`, `review` for `status`. Set `status: review` for anomalous-year documents.
+6. **Update consumers of the old parser paths** to import from `src/filename-parser/index.ts` and `src/content-model/index.ts` (legacy re-exports still work during transition).
+7. **Add the required docs and CI files** (`README.md`, `CHANGELOG.md`, `ci/quality-gates.yml`) and run the release verification:
+   ```bash
+   node --test 'scripts/*/test/*.test.ts'
+   node scripts/quality-gate/src/gate.ts --root . --reports-dir reports
+   ```
+   Both commands must exit 0 and the gate must print `QUALITY GATES OK`.
+
+Upgrading from **0.2.0** to **1.0.0** requires no corpus changes: add/refresh `README.md`, `CHANGELOG.md` and `ci/quality-gates.yml`, then run the verification commands in step 7.
