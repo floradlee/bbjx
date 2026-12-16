@@ -17,3 +17,26 @@ Final release audit and documentation completion for the restructured content to
 - Four corpus lint rules (`duplicateTitle`, `similarSlug`, `internalReference`, `frontMatterFilename`) plus JSON Schema `config/content-schema.json` for front matter.
 - TAP test parsing and JSON summary artifacts (`reports/validation-summary.json`, `reports/test-summary.json`, `reports/quality-summary.json`).
 
+### Changed
+
+- Consolidated shared logic under `src/content-model`, `src/filename-parser` and `src/lint`; `scripts/filename-normalizer/src/grammar.ts` and `scripts/content-migration/src/migrate.ts` now re-export the canonical implementations.
+- Documented `status: review` for filenames with an unexpected year (`UNEXPECTED_YEAR`) so anomalous documents can be triaged without breaking links.
+- Regenerated `reports/inventory.json` and `reports/migration-map.json` to reflect the current corpus state.
+
+## [0.2.0] - 2026-12-07
+
+Quality gate, redirects and configuration hardening leading up to the release candidate.
+
+### Added
+
+- Full quality gate orchestration (`inventory`, `validation`, `lint`, `tests`, `docs`) with per-gate status, duration, details and blocking semantics.
+- `parseTapOutput` / `formatTestSummary` for `node --test --test-reporter=tap` output, including failure detail extraction and coverage-style totals.
+- Config loading and validation for lint rules with safe defaults and explicit severity/boolean/integer checks.
+- Redirect map validation: count consistency, duplicate `from`/`to` keys, path traversal and backslash rejection, prefix checks.
+
+### Changed
+
+- `buildSlug` now preserves ASCII prefixes in slugs (with deterministic 8-hex hash suffix) instead of always producing `doc-<hash>` for titles containing digits.
+- Filename parsing rejects path separators in plain basenames; `stripExtension` validates plain `.md` basenames.
+- Front matter validation enforces required fields, ISO dates, lowercase URL-safe slugs and valid `status` values.
+
