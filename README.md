@@ -102,3 +102,38 @@ node scripts/inventory/src/cli.ts --root . --reports-dir reports --target-dir do
 
 Writes `inventory.json` and `migration-map.json`, and fails on canonical target collisions. The quality gate calls `generateReports()` directly with the same options.
 
+### Quality gate
+
+```bash
+node scripts/quality-gate/src/gate.ts --root . --reports-dir reports
+```
+
+| Gate | What it checks | Artifact |
+| --- | --- | --- |
+| `inventory` | Report generation succeeds | `reports/inventory.json`, `reports/migration-map.json` |
+| `validation` | Root inventory, redirects, content tree and lint errors | `reports/validation-summary.json` |
+| `lint` | Four corpus rules (see below) | `reports/validation-summary.json` |
+| `tests` | `node --test` TAP pass/fail counts | `reports/test-summary.json` |
+| `docs` | `README.md`, `CHANGELOG.md`, `ci/quality-gates.yml` presence and freshness | stdout / `reports/quality-summary.json` |
+
+Any `fail` gate sets `blocking: true` and makes the overall summary fail. Warnings (e.g. `--skip-tests`) are reported without blocking. The final `QUALITY GATES OK` / `QUALITY GATES FAILED` line is printed to stdout.
+
+### Lint rules
+
+Configured in `config/lint-rules.json` (defaults in `src/lint/config.ts`):
+
+| Rule | Severity | Purpose |
+| --- | --- | --- |
+| `duplicateTitle` | error | Detects punctuation-insensitive duplicate titles |
+| `similarSlug` | warning | Flags near-identical slugs sharing a long prefix |
+| `internalReference` | error | Validates Markdown links/anchors against the redirect index |
+| `frontMatterFilename` | error | Checks `topic`, `source`, `slug`, `year`, `original` against the file path |
+
+```bash
+node -e 'import("./src/lint/index.ts").then(m => console.log(m.formatReport(m.lintContent())))'
+```
+
+## CI
+
+[`ci/quality-gates.yml`](ci/quality-gates.yml) is the single CI workflow for this repository. It checks out the tree, sets up Node.js 22, runs `node --test 'scripts/*/test/*.test.ts'`, and invokes `node scripts/quality-gate/src/gate.ts --root . --reports-dir reports`. The workflow file is required by the documentation gate (`scripts/quality-gate/src/docs.ts`), which verifies that `README.md` mentions both `CI` and `quality-gates.yml` and that `CHANGELOG.md` contains a version heading.
+
