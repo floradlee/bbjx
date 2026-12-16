@@ -58,3 +58,17 @@ Initial corpus migration and inventory toolchain.
 
 ## Breaking changes
 
+### 1.0.0 — documented CI and gate contract
+
+- The quality gate now requires three files at the repository root: `README.md`, `CHANGELOG.md` and `ci/quality-gates.yml`. Repositories forking this toolchain must provide all three or `runDocsGate` fails with `missing required documentation/CI file`.
+- `README.md` must contain the strings `CI` and `quality-gates.yml`; `CHANGELOG.md` must contain a `## [x.y.z] - YYYY-MM-DD` version heading.
+- `scripts/quality-gate/src/gate.ts` is now directly executable and exits with status 1 when any gate has `blocking: true`. Scripts that imported `runQualityGate` keep the same API; only direct CLI invocation changes behavior.
+
+### 0.2.0 — shared module layout and strict path validation
+
+- The canonical filename grammar and content model moved from `scripts/filename-normalizer/src/grammar.ts` and `scripts/content-migration/src/migrate.ts` into `src/filename-parser` and `src/content-model`. Legacy import paths remain as re-exports, but new code should import directly from `src/`.
+- `stripExtension` and `parseFilename` reject basenames containing `/` or `\`. Callers passing full paths must pass `basename()` first.
+- `buildSlug` output changed for titles with mixed CJK/ASCII characters: ASCII prefixes are preserved with a deterministic `-<8 hex>` suffix (e.g. `3-a4e3c5ae`) instead of `doc-<hash>`. Existing migration redirects must be regenerated rather than reusing slugs from 0.1.0.
+- `validateRedirectMap` rejects `..` segments, backslashes, and targets outside `content/<root>`; older redirect maps containing such targets will fail `--validate`.
+- `config/content-schema.json` sets `additionalProperties: false` and requires `title`, `date`, `topic`, `source`, `slug` and `status`. Documents with extra front matter keys are no longer accepted.
+
