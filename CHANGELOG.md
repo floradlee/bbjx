@@ -40,3 +40,21 @@ Quality gate, redirects and configuration hardening leading up to the release ca
 - Filename parsing rejects path separators in plain basenames; `stripExtension` validates plain `.md` basenames.
 - Front matter validation enforces required fields, ISO dates, lowercase URL-safe slugs and valid `status` values.
 
+### Fixed
+
+- Failure summaries now include actionable diagnostic lines rather than only suite names.
+- Duplicate canonical targets abort migration planning instead of silently overwriting existing documents.
+
+## [0.1.0] - 2026-10-28
+
+Initial corpus migration and inventory toolchain.
+
+### Added
+
+- `scripts/content-migration` (`--plan`, `--apply`, `--validate`) to convert root-level `{2026栏目：标题-来源.md` files into `content/2026/<topic>/<source>/<slug>.md`.
+- YAML front matter generation, body date extraction (`2026-09-24`), deterministic slug collision handling and `config/redirects.json` generation with `contentHash`.
+- `scripts/inventory` report generator producing `reports/inventory.json` and `reports/migration-map.json`.
+- `scripts/filename-normalizer` grammar tests and `scripts/content-migration/test/migrate.test.ts`.
+
+## Breaking changes
+
