@@ -137,3 +137,39 @@ node -e 'import("./src/lint/index.ts").then(m => console.log(m.formatReport(m.li
 
 [`ci/quality-gates.yml`](ci/quality-gates.yml) is the single CI workflow for this repository. It checks out the tree, sets up Node.js 22, runs `node --test 'scripts/*/test/*.test.ts'`, and invokes `node scripts/quality-gate/src/gate.ts --root . --reports-dir reports`. The workflow file is required by the documentation gate (`scripts/quality-gate/src/docs.ts`), which verifies that `README.md` mentions both `CI` and `quality-gates.yml` and that `CHANGELOG.md` contains a version heading.
 
+## Content migration guide
+
+The root-level corpus used legacy filenames of the form `{2026栏目：标题-来源.md`. Migration converts each file into `content/2026/<topic>/<source>/<slug>.md` with YAML front matter conforming to `config/content-schema.json`.
+
+1. **Preview**: run `--plan` (optionally `--output reports/plan.json`) and review the document count, generated slugs and warnings.
+2. **Validate schema**: every document needs `title`, `date`, `topic`, `source`, `slug`, `status`. Optional fields are `section`, `year`, `original`, `tags`. Extra keys are rejected by `additionalProperties: false`.
+3. **Apply**: run `--apply` on a clean working tree so consumed originals and the rewritten `config/redirects.json` can be reviewed together.
+4. **Verify**: run `--validate` and the full quality gate; confirm no blocking lint errors or redirect mismatches.
+5. **Resolve old links**: look up the legacy basename in `config/redirects.json` (`from`) and serve a 301 to `to`. `contentHash` can be used to detect content drift.
+
+Notes:
+
+- Files without a column heading are grouped under `未分类` with `section: null`.
+- `slug` is lowercase URL-safe, with a deterministic 8-hex hash suffix on collision; CJK-only titles produce `doc-<hash>`.
+- Anomalous years (e.g. `2926`) are migrated with `status: review` and flagged as `UNEXPECTED_YEAR`; triage these before publishing.
+- The current corpus is already migrated; do **not** re-run `--apply` unless you restore the root-level originals first. Use `--validate` to check the published tree.
+
+## Contributing
+
+1. Create a branch from `main` and keep changes scoped to one concern (configs/types, core logic, tests, or docs).
+2. Put shared logic in `src/` and expose CLI wrappers from `scripts/`; avoid duplicating implementations.
+3. Add or update `node:test` unit tests under `scripts/*/test/` for any behavior change, including boundary and error cases.
+4. Run the full verification locally before opening a pull request:
+
+```bash
+node --test 'scripts/*/test/*.test.ts'
+node scripts/quality-gate/src/gate.ts --root . --reports-dir reports
+```
+
+5. Update `README.md` for user-visible behavior and add a `CHANGELOG.md` entry (with migration steps for any breaking change).
+6. Do not manually edit generated reports or `config/redirects.json`; regenerate them through the CLI/gate so hashes and counts stay consistent.
+7. Never commit generated summaries for a failing gate; fix the underlying corpus or code first.
+
+## License / Versioning
+
+Versions follow semantic versioning. See [CHANGELOG.md](CHANGELOG.md) for the current release notes and upgrade instructions.
